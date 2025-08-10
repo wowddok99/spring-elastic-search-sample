@@ -1,0 +1,49 @@
+version: "3.0"
+
+services:
+  demo_mysql8:
+    image: mysql:8.0
+    container_name: demo_mysql8
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: demo
+      MYSQL_ROOT_PASSWORD: root
+      TZ: Asia/Seoul
+    ports:
+      - "3307:3306"
+    restart: on-failure
+    volumes:
+      - sticky_mysql_volume:/var/lib/mysql
+
+  demo_redis:
+    image: redis:7-alpine
+    container_name: demo_redis
+    ports:
+      - "6379:6379"
+    restart: on-failure
+    volumes:
+      - sticky_redis_volume:/data
+
+  demo_elasticsearch:
+    build:
+      context: ./elasticsearch # Dockerfile이 있는 폴더 경로
+      dockerfile: Dockerfile
+    container_name: demo_elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    restart: on-failure
+    volumes:
+      - sticky_es_volume:/usr/share/elasticsearch/data
+
+volumes:
+  sticky_mysql_volume:
+  sticky_redis_volume:
+  sticky_es_volume:
